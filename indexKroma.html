@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixelar - Câmera e Portas</title>
+  <style>
+    /* --- ESTILO (CSS) --- */
+    body { background-color: #1a1a1a; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+
+    /* Janela do Jogo (Onde a câmera funciona) */
+    .viewport {
+      width: 100%;
+      height: 45vh;
+      background: #e0e0e0;
+      position: relative;
+      overflow: hidden; /* Esconde o que está fora da câmera */
+      border-bottom: 5px solid #000;
+    }
+
+    /* O Mundo que se move */
+    #mundo {
+      position: absolute;
+      width: 5000px; /* Mundo bem largo */
+      height: 100%;
+    }
+
+    /* Personagem e Portas */
+    #player {
+      width: 100px;
+      position: absolute;
+      bottom: 20px;
+      z-index: 10;
+    }
+
+    .porta {
+      width: 80px;
+      position: absolute;
+      bottom: 20px;
+    }
+
+    /* Painel de Controles (Verde) */
+    .controles {
+      width: 100%;
+      height: 55vh;
+      background-color: green;
+      position: relative;
+    }
+
+    /* Estilo das Setas (Turquesa) */
+    .btn-seta {
+      width: 100px; height: 100px;
+      background: #40e0d0;
+      border: 4px solid black;
+      border-radius: 50%;
+      position: absolute;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px; font-weight: bold; cursor: pointer;
+    }
+
+    /* Estilo do Botão Y (Círculo com borda) */
+    .btn-y {
+      width: 100px; height: 100px;
+      background: transparent;
+      border: 6px solid #a0ffa0;
+      border-radius: 50%;
+      position: absolute;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 50px; font-weight: bold; cursor: pointer;
+    }
+
+    /* Posicionamento dos botões baseado na imagem */
+    #btnEsq { left: 30px; top: 30px; }
+    #btnDir { left: 150px; top: 30px; }
+    #btnY { right: 40px; top: 150px; }
+
+  </style>
+</head>
+<body>
+
+  <div class="viewport">
+    <div id="mundo">
+      <img src="https://i.ibb.co/KjR57TfZ/pixel-art-porta-verde-nostalgica-ilustracao-digital-retro-com-padroes-geometricos-e-fundo-azul-12923.webp" class="porta" id="p0" style="left: 400px;">
+      <img src="https://i.ibb.co/KjR57TfZ/pixel-art-porta-verde-nostalgica-ilustracao-digital-retro-com-padroes-geometricos-e-fundo-azul-12923.webp" class="porta" id="p1" style="left: 1000px;">
+      <img src="https://i.ibb.co/KjR57TfZ/pixel-art-porta-verde-nostalgica-ilustracao-digital-retro-com-padroes-geometricos-e-fundo-azul-12923.webp" class="porta" id="p2" style="left: 1600px;">
+      <img src="https://i.ibb.co/KjR57TfZ/pixel-art-porta-verde-nostalgica-ilustracao-digital-retro-com-padroes-geometricos-e-fundo-azul-12923.webp" class="porta" id="p3" style="left: 2200px;">
+
+      <img src="https://i.ibb.co/QjY2Rj5J/1774543393287-removebg-preview.webp" id="player" alt="Personagem">
+    </div>
+  </div>
+
+  <div class="controles">
+    <div class="btn-seta" id="btnEsq" onmousedown="mover('esq')" onmouseup="parar()" ontouchstart="mover('esq')" ontouchend="parar()">←</div>
+    <div class="btn-seta" id="btnDir" onmousedown="mover('dir')" onmouseup="parar()" ontouchstart="mover('dir')" ontouchend="parar()">→</div>
+    
+    <div class="btn-y" id="btnY" onclick="entrar()">Y</div>
+  </div>
+
+  <script>
+    /* --- LÓGICA (JAVASCRIPT) --- */
+    const player = document.getElementById('player');
+    const mundo = document.getElementById('mundo');
+    
+    let px = 50; // Posição do jogador
+    let direcao = 0;
+    let cameraX = 0;
+
+    // Links das 4 portas
+    const links = [
+      "file:///storage/emulated/0/Pixelar/index.html",
+      "indexKroma.html",
+      "fase3.html",
+      "fase4.html"
+    ];
+
+    function mover(d) { direcao = (d === 'dir') ? 6 : -6; }
+    function parar() { direcao = 0; }
+
+    function entrar() {
+      for (let i = 0; i < 4; i++) {
+        let porta = document.getElementById('p' + i);
+        let dist = Math.abs(px - porta.offsetLeft);
+        if (dist < 60) {
+          window.location.href = links[i];
+          return;
+        }
+      }
+    }
+
+    function loop() {
+      // Move o personagem
+      px += direcao;
+      if (px < 0) px = 0;
+      player.style.left = px + "px";
+
+      // Vira o personagem
+      if (direcao > 0) player.style.transform = "scaleX(1)";
+      if (direcao < 0) player.style.transform = "scaleX(-1)";
+
+      // --- LÓGICA DA CÂMERA ---
+      // Mantém o personagem no centro da tela (metade da largura da tela)
+      cameraX = px - (window.innerWidth / 2) + 50;
+      
+      if (cameraX < 0) cameraX = 0; // Não mostra o vazio antes do mapa
+      
+      mundo.style.transform = `translateX(${-cameraX}px)`;
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
